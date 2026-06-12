@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>競馬予想 公開版</title>
+<style>
+:root {
+  --bg: #f4f6f7;
+  --panel: #fff;
+  --text: #17202a;
+  --muted: #667085;
+  --line: #d8dee5;
+  --accent: #0f6f7c;
+  --accent-soft: #eaf7f9;
+  --head: #f9fafb;
+  --s: #027a48;
+  --a: #0f6f7c;
+  --b: #344054;
+  --c: #b54708;
+  --d: #b42318;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 18px;
+}
+h1 { margin: 0; font-size: 20px; letter-spacing: 0; }
+.sub { margin-top: 4px; color: var(--muted); font-size: 12px; }
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 150px 150px;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+input, select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+}
+.race {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.race-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.race-title { font-size: 16px; font-weight: 800; }
+.meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.race-body { padding: 12px; }
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+th, td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+th {
+  background: var(--head);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+td.name, th.name { text-align: left; min-width: 170px; }
+td.jockey, th.jockey { text-align: left; min-width: 78px; }
+.gate {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 28px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  font-weight: 900;
+  background: #fff;
+}
+.mark {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 28px;
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 900;
+}
+.grade {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 26px;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: #f2f4f7;
+  font-weight: 900;
+}
+.grade-S { color: var(--s); background: #ecfdf3; }
+.grade-A { color: var(--a); background: #eaf7f9; }
+.grade-B { color: var(--b); }
+.grade-C { color: var(--c); background: #fff7ed; }
+.grade-D { color: var(--d); background: #fef3f2; }
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.box {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.box h2 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.box p, .box li {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.box p { margin: 0; }
+ul { margin: 0; padding-left: 18px; }
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 40px;
+}
+.note {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  header { padding: 12px; }
+  main { padding: 10px; }
+  .filters { grid-template-columns: 1fr; }
+  .race-head { display: block; }
+  .badge { margin-top: 8px; }
+  .summary-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>競馬予想 公開版</h1>
+  <div id="generated" class="sub">読み込み中</div>
+</header>
+<main>
+  <div class="filters">
+    <input id="q" placeholder="競馬場・馬名・騎手・レース名で検索">
+    <select id="venue"><option value="">全競馬場</option></select>
+    <select id="date"><option value="">全日付</option></select>
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+let records = [];
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+
+async function boot() {
+  const res = await fetch("./data/predictions.json", {cache: "no-store"});
+  const data = await res.json();
+  records = data.records || [];
+  document.getElementById("generated").textContent =
+    `更新: ${data.generated_at || ""} / 公開用に要約した予想のみ表示`;
+  setupFilters();
+  render();
+}
+
+function setupFilters() {
+  const venues = [...new Set(records.map(r => r.venue).filter(Boolean))].sort();
+  const dates = [...new Set(records.map(r => r.date).filter(Boolean))].sort().reverse();
+  document.getElementById("venue").innerHTML =
+    '<option value="">全競馬場</option>' + venues.map(v => `<option>${esc(v)}</option>`).join("");
+  document.getElementById("date").innerHTML =
+    '<option value="">全日付</option>' + dates.map(d => `<option>${esc(d)}</option>`).join("");
+  document.getElementById("q").addEventListener("input", render);
+  document.getElementById("venue").addEventListener("change", render);
+  document.getElementById("date").addEventListener("change", render);
+}
+
+function filtered() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const venue = document.getElementById("venue").value;
+  const date = document.getElementById("date").value;
+  return records.filter(r => {
+    const horses = (r.race_card || []).map(row => `${row.horse_name} ${row.jockey_name}`).join(" ");
+    const text = `${r.venue} ${r.race_number} ${r.race_name} ${horses}`.toLowerCase();
+    return (!q || text.includes(q)) && (!venue || r.venue === venue) && (!date || r.date === date);
+  });
+}
+
+function render() {
+  const rows = filtered();
+  document.getElementById("list").innerHTML = rows.length
+    ? rows.map(renderRace).join("")
+    : '<div class="empty">該当する予想はありません</div>';
+}
+
+function renderRace(r) {
+  const rough = r.roughness || {};
+  const conf = r.confidence || {};
+  const plan = r.race_plan || {};
+  const coverage = r.agent_coverage || {};
+  const cols = r.agent_columns || [];
+  const card = r.race_card || [];
+  const header = cols.map(c => `<th>${esc(c.label)}</th>`).join("");
+  const rows = card.map(row => renderHorseRow(row, cols)).join("");
+  const winProfile = (plan.winning_profile || []).map(x => `<li>${esc(x)}</li>`).join("");
+  const roughReasons = (rough.reasons || []).map(x => `<li>${esc(x)}</li>`).join("");
+  const coverageText = coverage.all_horses_graded
+    ? `全馬評価あり ${coverage.graded_horses}/${coverage.total_horses}`
+    : `一部評価のみ ${coverage.graded_horses || 0}/${coverage.total_horses || 0}（過去ログは保存前のため空欄あり）`;
+  return `
+    <article class="race">
+      <div class="race-head">
+        <div>
+          <div class="race-title">${esc(r.venue)}${esc(r.race_number)}R ${esc(r.race_name)}</div>
+          <div class="meta">${esc(r.date)} / ${esc(r.surface)}${esc(r.distance)}m ${esc(r.going)} / 想定${esc(r.expected_pace)} / ${esc(r.race_grade || "")}</div>
+        </div>
+        <div class="badge">信頼度 ${esc(conf.overall || r.reliability || "-")} / 荒れ度 ${esc(rough.score || "-")} ${esc(rough.type || "")}</div>
+      </div>
+      <div class="race-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>枠</th><th>馬番</th><th>印</th><th class="name">馬名</th><th class="jockey">騎手</th><th>人気</th><th>オッズ</th>${header}
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div class="note">${esc(coverageText)}。評価は公開用にS/A/B/C/Dのみ表示。根拠文・内部データ・有料データ本文は非表示。</div>
+        <div class="summary-grid">
+          <div class="box"><h2>◎根拠</h2><p>${esc(r.honmei_reason || "-")}</p></div>
+          <div class="box"><h2>☆理由</h2><p>${esc(r.star_reason || "-")}</p></div>
+          <div class="box"><h2>勝ち筋</h2>${winProfile ? `<ul>${winProfile}</ul>` : `<p>${esc(plan.win_condition || "-")}</p>`}</div>
+          <div class="box"><h2>荒れ度メモ</h2>${roughReasons ? `<ul>${roughReasons}</ul>` : `<p>${esc(rough.bet_mode || "-")}</p>`}</div>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderHorseRow(row, cols) {
+  const agentCells = cols.map(c => {
+    const g = (row.agents || {})[c.key] || "";
+    return `<td>${g ? `<span class="grade grade-${esc(g)}">${esc(g)}</span>` : ""}</td>`;
+  }).join("");
+  return `
+    <tr>
+      <td><span class="gate">${esc(row.gate_number || "")}</span></td>
+      <td>${esc(row.horse_number || "")}</td>
+      <td>${row.mark ? `<span class="mark">${esc(row.mark)}</span>` : ""}</td>
+      <td class="name">${esc(row.horse_name || "")}</td>
+      <td class="jockey">${esc(row.jockey_name || "")}</td>
+      <td>${esc(row.popularity || "")}</td>
+      <td>${esc(row.odds || "")}</td>
+      ${agentCells}
+    </tr>
+  `;
+}
+
+boot().catch(err => {
+  document.getElementById("list").innerHTML =
+    `<div class="empty">読み込み失敗: ${esc(err.message)}</div>`;
+});
+</script>
+</body>
+</html>
